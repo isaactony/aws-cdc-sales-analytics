@@ -11,6 +11,12 @@ Save each file in `docs/images/` under the exact name below. Take them at full w
 | 03 | `03-phase1-tests.png` | Terminal, after `make test` | Both "passed" lines | Username and path in the prompt | Unit and database tests passing |
 | 04 | `04-dbt-build.png` | Terminal, after `make dbt` | The last lines, with the count of passes and zero errors | Username and path in the prompt | Every model and test passing on a laptop |
 | 05 | `05-reconcile-local.png` | Terminal, after `make reconcile` | The whole table and "Everything matches" | Username and path in the prompt | Every row in Postgres matches the warehouse |
-| 06 | `06-dbt-lineage.png` | Captured by script in phase 3 | The full lineage graph | Nothing | From change events to dashboard tables |
+| 06 | `06-dbt-lineage.png` | Captured by `make screenshots` | The full lineage graph | Nothing | From change events to dashboard tables |
+| 07 | `07-dashboard-overview.png` | Captured by `make screenshots` | Revenue, orders, refunds and payment failures against the period before | Nothing | The shop at a glance |
+| 08 | `08-dashboard-sales.png` | Captured by `make screenshots` | Order trends and the hour by weekday grid | Nothing | When and what people buy |
+| 09 | `09-dashboard-customers.png` | Captured by `make screenshots` | Cohort grid and customer segments | Nothing | Who comes back, and who has gone quiet |
+| 10 | `10-dashboard-products.png` | Captured by `make screenshots` | Profit by category and the stock table | Nothing | What earns money and what is running out |
+| 11 | `11-dashboard-payments.png` | Captured by `make screenshots` | Failure rates, the what-if slider and late deliveries | Nothing | Where orders are lost after the click |
+| 12 | `12-dashboard-health.png` | Captured by `make screenshots` | Freshness, changes received, delay and the match with Postgres | Nothing | Can we trust these numbers? |
 
 Later phases add their own rows.

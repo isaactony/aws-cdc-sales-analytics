@@ -9,7 +9,7 @@ from pathlib import Path
 
 import sqlglot
 
-DUCKDB_ONLY = ("json_extract_string", "make_timestamp", "isodow", "generate_series")
+DUCKDB_ONLY = ("json_extract_string", "make_timestamp", "isodow", "generate_series", "quantile_cont")
 
 
 def compiled(mode: str) -> list[dict]:

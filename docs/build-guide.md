@@ -41,3 +41,18 @@ It finds all 7 planted sales, refund and payment anomalies, with no false alarms
 - The first version counted payment failures, so every busy day looked like an outage, and it also flagged unusually *few* refunds. It raised 5 false alarms. Using the failure rate, and only high values, removed them. That fix came after seeing the results on this same data, so the score is not a fair test on new data.
 - Black Friday is excluded by the calendar. Without that it would be flagged both years.
 - It does not look for the price glitch or the Mombasa delivery week. Those are 2 of the 9 planted anomalies.
+
+## Phase 3: the dashboard, on local data
+
+| Decision | Why |
+|---|---|
+| Each page loads small summaries once and filters them in memory | Athena charges for at least 10 MB on every query. Moving a filter costs nothing and is instant |
+| Summaries are cached for ten minutes | Several people looking at a page start one set of queries |
+| Periods are whole weeks: 7, 28, 91 and 364 days | Shops have a weekly rhythm. The period before then holds the same weekdays, so the comparison is fair |
+| Today is left out | A half-finished day looks like a crash |
+| Long periods show whole weeks only | A part week at either end would look like a drop |
+| Every page says "Local data" | A laptop result can't be mistaken for an AWS one |
+| Page numbers are tested against separate SQL on silver | A test that reads the same tables as the page would repeat the page's mistakes |
+| DuckDB is opened and closed for each query | An open connection would stop dbt from writing |
+
+`make dashboard` opens it. `make report` rebuilds the [analytics report](analytics-report.md), and `make screenshots` captures every page with your own Chrome.

@@ -5,7 +5,7 @@ The changes are not invented. They come from a replication slot that uses test_d
 
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from datetime import UTC, datetime
 
 import psycopg
@@ -81,19 +81,22 @@ def stop(conn: psycopg.Connection) -> None:
     )
 
 
+def load_messages(table: str, columns: list[str], rows: Iterable[tuple]) -> Iterator[dict]:
+    for values in rows:
+        row = {}
+        for name, value in zip(columns, values, strict=True):
+            if isinstance(value, datetime):
+                value = _iso(value)
+            elif value is not None and not isinstance(value, bool | int | str):
+                value = float(value)
+            row[name] = value
+        yield _message(table, "load", row)
+
+
 def full_load(conn: psycopg.Connection) -> Iterator[dict]:
     for table in TABLES:
         cursor = conn.execute(f"select * from shop.{table} order by 1")
-        columns = [(c.name, c.type_code) for c in cursor.description]
-        for values in cursor:
-            row = {}
-            for (name, _), value in zip(columns, values, strict=True):
-                if isinstance(value, datetime):
-                    value = _iso(value)
-                elif value is not None and not isinstance(value, bool | int | str):
-                    value = float(value)
-                row[name] = value
-            yield _message(table, "load", row)
+        yield from load_messages(table, [c.name for c in cursor.description], cursor)
 
 
 def changes(conn: psycopg.Connection) -> list[dict]:

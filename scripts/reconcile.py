@@ -2,6 +2,7 @@
 
 import os
 import sys
+import time
 from datetime import UTC, datetime
 
 import duckdb
@@ -47,11 +48,20 @@ def revenue(source, warehouse) -> tuple:
     return want, have
 
 
+def save(warehouse, report: list[dict]) -> None:
+    """Keep the result, so the dashboard can show when the last check ran and what it found."""
+    now = time.time_ns() // 1000
+    warehouse.executemany(
+        "insert into bronze.reconciliation values (?, ?, ?, ?, ?, ?, ?)", [(now, *row.values()) for row in report]
+    )
+
+
 def main() -> None:
     path = os.environ.get("DUCKDB_PATH", "data/warehouse.duckdb")
-    with db.connect() as source, duckdb.connect(path, read_only=True) as warehouse:
+    with db.connect() as source, duckdb.connect(path) as warehouse:
         report = compare(source, warehouse)
         want, have = revenue(source, warehouse)
+        save(warehouse, report)
     print("LOCAL reconciliation, Postgres against the warehouse")
     print(f"{'table':<13}{'Postgres':>10}{'silver':>10}{'missing':>9}{'extra':>7}{'different':>11}")
     for r in report:

@@ -20,11 +20,18 @@ def create(warehouse: duckdb.DuckDBPyConnection) -> None:
     warehouse.execute("create schema if not exists bronze")
     for table in TABLES:
         warehouse.execute(f"create or replace table bronze.{table} ({columns})")
+    # On AWS, Firehose puts these under the error prefix in S3
+    warehouse.execute("create or replace table bronze.failed_records (failed_at_us bigint, reason varchar)")
+    warehouse.execute(
+        "create table if not exists bronze.reconciliation (checked_at_us bigint, table_name varchar,"
+        " source_rows bigint, target_rows bigint, missing bigint, extra bigint, different bigint)"
+    )
 
 
 def append(warehouse: duckdb.DuckDBPyConnection, records: Iterable[bytes]) -> dict[str, int]:
     """Deliver records in the order given. Returns how many rows each table got, and how many failed."""
     counts: dict[str, int] = defaultdict(int)
+    failed: list[tuple[int, str]] = []
     first = time.time_ns()
     kinds = "{" + ", ".join(f"{name}: '{DUCKDB_TYPES[kind]}'" for name, kind in COLUMNS.items()) + "}"
     with tempfile.TemporaryDirectory() as folder:
@@ -33,8 +40,9 @@ def append(warehouse: duckdb.DuckDBPyConnection, records: Iterable[bytes]) -> di
             now = time.time_ns() // 1000
             try:
                 result = to_bronze(raw, sequence=str(first + n), arrival_us=now, now_us=now)
-            except BadRecord:
+            except BadRecord as error:
                 counts["failed"] += 1
+                failed.append((now, str(error)))
                 continue
             if result:
                 table, row = result
@@ -47,4 +55,6 @@ def append(warehouse: duckdb.DuckDBPyConnection, records: Iterable[bytes]) -> di
                     f"insert into bronze.{table} select {', '.join(COLUMNS)}"
                     f" from read_json('{file.name}', format = 'newline_delimited', columns = {kinds})"
                 )
+    if failed:
+        warehouse.executemany("insert into bronze.failed_records values (?, ?)", failed)
     return dict(counts)

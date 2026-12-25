@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down backfill live load sync dbt dbt-docs local reconcile score sql-check test test-unit test-integration lint format secrets
+.PHONY: help setup up down backfill live load sync dbt dbt-docs local reconcile score sql-check dashboard report screenshots test test-unit test-dashboard test-integration lint format secrets
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -44,13 +44,25 @@ reconcile: ## Compare every row in Postgres with the warehouse
 score: ## Mark the anomaly detector against the planted anomalies
 	uv run python -m scripts.score_anomalies
 
+dashboard: ## Open the dashboard on http://localhost:8501
+	uv run streamlit run dashboard/app.py
+
+report: ## Write docs/analytics-report.md and its charts from the warehouse
+	uv run --group screenshots python -m analytics.report
+
+screenshots: dbt-docs ## Capture every dashboard page and the lineage with your Chrome
+	uv run --group screenshots python -m scripts.capture_dashboard
+
 sql-check: ## Compile the models for Athena and check the SQL, without an AWS account
 	uv run --group aws python -m scripts.check_athena_sql
 
-test: test-unit test-integration ## Run every test
+test: test-unit test-dashboard test-integration ## Run every test
 
 test-unit: ## Tests that need nothing running
 	uv run pytest tests/unit
+
+test-dashboard: ## Check every page's numbers against separate SQL
+	uv run pytest tests/dashboard
 
 test-integration: up ## Tests against local Postgres, in their own database
 	uv run pytest tests/integration

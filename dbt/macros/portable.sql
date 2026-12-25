@@ -17,6 +17,10 @@
 {% macro duckdb__median(column) %}median({{ column }}){% endmacro %}
 {% macro athena__median(column) %}approx_percentile({{ column }}, 0.5){% endmacro %}
 
+{% macro percentile(column, share) %}{{ return(adapter.dispatch('percentile', 'shop')(column, share)) }}{% endmacro %}
+{% macro duckdb__percentile(column, share) %}quantile_cont({{ column }}, {{ share }}){% endmacro %}
+{% macro athena__percentile(column, share) %}approx_percentile({{ column }}, {{ share }}){% endmacro %}
+
 {# Monday is 1 in both #}
 {% macro weekday(column) %}{{ return(adapter.dispatch('weekday', 'shop')(column)) }}{% endmacro %}
 {% macro duckdb__weekday(column) %}isodow({{ column }}){% endmacro %}

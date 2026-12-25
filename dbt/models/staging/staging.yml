@@ -25,6 +25,12 @@ sources:
         description: Every load, insert, update and delete of a delivery.
       - name: refunds
         description: Every load, insert, update and delete of a refund.
+      - name: failed_records
+        description: Records the transform refused, with the reason.
+        config: {freshness: null}
+      - name: reconciliation
+        description: The result of each row-by-row comparison with Postgres.
+        config: {freshness: null}
 models:
   - name: stg_shop__customers
     description: Typed change events for customers. One row per delivered event.
