@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 /data/
+/build/
 # Terraform: state and plans can hold secrets, tfvars holds my IP and email
 **/.terraform/*
 *.tfstate

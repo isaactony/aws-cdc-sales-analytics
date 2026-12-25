@@ -2,7 +2,7 @@
 
 Every sale in a Postgres shop flows through AWS DMS, Kinesis and Firehose into Iceberg tables, then through dbt into a dashboard. The shop and its customers are invented.
 
-**Status:** Phase 3 of 8. The source, change capture, warehouse and dashboard run on a laptop. Nothing has been built on AWS yet.
+**Status:** Phase 4 of 8. The source, change capture, warehouse and dashboard run on a laptop. The Terraform for AWS is written and tested, but nothing has been built there yet.
 
 ## Run it
 

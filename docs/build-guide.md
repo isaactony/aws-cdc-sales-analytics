@@ -56,3 +56,27 @@ It finds all 7 planted sales, refund and payment anomalies, with no false alarms
 | DuckDB is opened and closed for each query | An open connection would stop dbt from writing |
 
 `make dashboard` opens it. `make report` rebuilds the [analytics report](analytics-report.md), and `make screenshots` captures every page with your own Chrome.
+
+## Phase 4: Terraform for AWS
+
+The reasons are in [decision 0002](decisions/0002-aws-layout.md). No account is needed for these two:
+
+- `make tf-check` formats, validates and tests both layers against a pretend AWS.
+- `make tf-security` scans them for security problems.
+
+To build the base layer, copy `terraform/base/terraform.tfvars.example` to `terraform.tfvars`, put your email in it, and set up an AWS CLI profile called `cdc` that is **not** the root user. Then run `make base-plan`, read it, and run `make base-apply`. AWS emails you a link that you must click before alerts arrive.
+
+### What it costs (estimates, us-east-1)
+
+| While the pipeline layer exists | Per hour |
+|---|---|
+| RDS `db.t4g.micro` and 20 GB disk | $0.019 |
+| DMS `dms.t3.small` and 20 GB disk | $0.040 |
+| Kinesis, one shard | $0.015 |
+| Two public addresses | $0.010 |
+| Alarms and two secrets | $0.002 |
+| **Total** | **about $0.09** |
+
+Data, queries and logs should add about $0.50 to a three-hour session. The real bill goes here in phase 8.
+
+Guards: budget emails at $3, $5 and $8, a 500 MB limit on every Athena query, and an email every three hours while the pipeline layer is up. The budget counts the whole AWS account, and its figures arrive hours late.

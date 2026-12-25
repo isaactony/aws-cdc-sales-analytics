@@ -14,7 +14,7 @@ PATTERNS = {
 }
 IP = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
 PRIVATE_FILES = re.compile(r"(\.tfstate|\.tfvars$|\.tfplan$|(^|/)\.env$|\.pem$)")
-SKIP = {"uv.lock"}
+SKIP = {"uv.lock", ".terraform.lock.hcl"}  # long checksums, where any run of digits can appear
 
 
 def problems(name: str, text: str) -> list[str]:

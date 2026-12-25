@@ -1,0 +1,44 @@
+# Checks we chose not to follow, and why. Anything not listed here fails CI.
+directory: [terraform]
+framework: [terraform]
+quiet: true
+compact: true
+skip-check:
+  # The network. Private subnets need a NAT gateway or endpoints billed by the hour. See docs/decisions/0002-aws-layout.md
+  - CKV_AWS_17 # Postgres has a public address, open to one laptop and DMS only
+  - CKV_AWS_89 # DMS has a public address and no way in
+  - CKV_AWS_117 # the Lambda calls nothing, so it needs no VPC
+  - CKV2_AWS_11 # flow logs, for a network that lives a few hours
+  - CKV_AWS_394 # any two zones will do
+  # Keys of our own cost $1 a month each. AWS keys still encrypt these, apart from the alert topic
+  - CKV_AWS_26 # CloudWatch can't publish through the free key, and alerts hold no customer data
+  - CKV_AWS_145
+  - CKV_AWS_149
+  - CKV_AWS_158
+  - CKV_AWS_173
+  - CKV_AWS_212
+  - CKV_AWS_296
+  - CKV_AWS_297
+  # Made to be destroyed. The generator can rebuild every row
+  - CKV_AWS_21 # Iceberg keeps its own history, and old versions would slow the clean-up
+  - CKV_AWS_133 # backups
+  - CKV_AWS_144 # copy to another region
+  - CKV_AWS_157 # second zone
+  - CKV_AWS_293 # deletion protection
+  - CKV2_AWS_57 # password rotation
+  - CKV2_AWS_60 # there are no snapshots to tag
+  - CKV_AWS_222 # versions are pinned, so an upgrade can't change a test
+  - CKV_AWS_226
+  - CKV_AWS_338 # a week of logs outlives the project
+  # Watching. The alarms in alarms.tf cover what matters here
+  - CKV_AWS_18
+  - CKV_AWS_50
+  - CKV_AWS_118
+  - CKV_AWS_129
+  - CKV_AWS_353
+  - CKV2_AWS_62
+  # Does not fit how it is used
+  - CKV_AWS_115 # the account allows 10 at once and AWS keeps those unreserved
+  - CKV_AWS_116 # Firehose calls it directly and saves failures to S3 itself
+  - CKV_AWS_161 # DMS signs in with a password from Secrets Manager
+  - CKV_AWS_272 # code signing, for one zip built from this repo

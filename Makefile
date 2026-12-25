@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down backfill live load sync dbt dbt-docs local reconcile score sql-check dashboard report screenshots test test-unit test-dashboard test-integration lint format secrets
+.PHONY: lambda tf-check tf-security base-plan base-apply base-destroy pipeline-plan pipeline-apply pipeline-destroy help setup up down backfill live load sync dbt dbt-docs local reconcile score sql-check dashboard report screenshots test test-unit test-dashboard test-integration lint format secrets
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -77,3 +77,42 @@ format: ## Fix style
 
 secrets: ## Look for keys, account IDs and public IPs
 	uv run python scripts/check_secrets.py
+
+# ---- AWS. Every plan is saved, and apply runs only that saved plan. ----
+TF_BASE := terraform -chdir=terraform/base
+TF_PIPELINE := terraform -chdir=terraform/pipeline
+MY_IP = $(shell curl -4 -s --max-time 10 https://checkip.amazonaws.com)
+
+lambda: ## Zip the Lambda into build/
+	uv run python -m scripts.build_lambda
+
+tf-check: lambda ## Format, validate and test the Terraform, without an AWS account
+	terraform fmt -check -recursive terraform
+	for layer in base pipeline; do \
+	  terraform -chdir=terraform/$$layer init -backend=false -input=false >/dev/null && \
+	  terraform -chdir=terraform/$$layer validate && \
+	  terraform -chdir=terraform/$$layer test || exit 1; \
+	done
+
+tf-security: ## Scan the Terraform for security problems
+	uvx --python 3.12 checkov==3.4.17 --config-file .checkov.yml
+
+base-plan: ## Plan the layer that costs almost nothing (budget, S3, Glue, Athena, alerts)
+	$(TF_BASE) init -input=false >/dev/null
+	$(TF_BASE) plan -out=tfplan
+
+base-apply: ## Apply the saved base plan
+	$(TF_BASE) apply tfplan
+
+base-destroy: ## Plan the removal of the base layer. Then run base-apply
+	$(TF_BASE) plan -destroy -out=tfplan
+
+pipeline-plan: lambda ## Plan the layer billed by the hour (RDS, DMS, Kinesis, Lambda, Firehose)
+	$(TF_PIPELINE) init -input=false >/dev/null
+	@TF_VAR_my_ip=$(MY_IP) $(TF_PIPELINE) plan -out=tfplan
+
+pipeline-apply: ## Apply the saved pipeline plan
+	$(TF_PIPELINE) apply tfplan
+
+pipeline-destroy: ## Plan the removal of the pipeline layer. Then run pipeline-apply
+	@TF_VAR_my_ip=$(MY_IP) $(TF_PIPELINE) plan -destroy -out=tfplan
