@@ -1,0 +1,20 @@
+shop:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'data/warehouse.duckdb') }}"
+      schema: main
+      threads: 4
+      settings:
+        TimeZone: UTC
+    aws:
+      type: athena
+      region_name: "{{ env_var('AWS_REGION', 'us-east-1') }}"
+      database: awsdatacatalog
+      schema: shop
+      work_group: "{{ env_var('ATHENA_WORKGROUP', 'shop-analytics') }}"
+      s3_staging_dir: "{{ env_var('ATHENA_RESULTS', 's3://set-by-terraform/results/') }}"
+      s3_data_dir: "{{ env_var('ATHENA_DATA', 's3://set-by-terraform/warehouse/') }}"
+      s3_data_naming: schema_table_unique
+      threads: 4

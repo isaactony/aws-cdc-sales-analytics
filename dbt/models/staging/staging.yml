@@ -1,0 +1,116 @@
+version: 2
+sources:
+  - name: bronze
+    description: Append-only change events, exactly as they were delivered. Duplicates are expected here.
+    schema: "{{ 'shop_bronze' if target.type == 'athena' else 'bronze' }}"
+    config:
+      loaded_at_field: "{{ 'cast(from_unixtime(ingested_at_us / 1000000) as timestamp)' if target.type == 'athena' else 'make_timestamp(ingested_at_us)' }}"
+      freshness:
+        warn_after: {count: 30, period: minute}
+        error_after: {count: 6, period: hour}
+    tables:
+      - name: customers
+        description: Every load, insert, update and delete of a customer.
+      - name: products
+        description: Every load, insert, update and delete of a product.
+      - name: inventory
+        description: Every load, insert, update and delete of the stock of a product.
+      - name: orders
+        description: Every load, insert, update and delete of an order.
+      - name: order_items
+        description: Every load, insert, update and delete of one product in an order.
+      - name: payments
+        description: Every load, insert, update and delete of an attempt to pay.
+      - name: deliveries
+        description: Every load, insert, update and delete of a delivery.
+      - name: refunds
+        description: Every load, insert, update and delete of a refund.
+models:
+  - name: stg_shop__customers
+    description: Typed change events for customers. One row per delivered event.
+    columns:
+      - name: customer_id
+        data_tests: [not_null]
+      - name: event_id
+        data_tests: [not_null]
+      - name: operation
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['load', 'insert', 'update', 'delete']}
+  - name: stg_shop__products
+    description: Typed change events for products. One row per delivered event.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: event_id
+        data_tests: [not_null]
+      - name: operation
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['load', 'insert', 'update', 'delete']}
+  - name: stg_shop__inventory
+    description: Typed change events for inventory. One row per delivered event.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: event_id
+        data_tests: [not_null]
+      - name: operation
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['load', 'insert', 'update', 'delete']}
+  - name: stg_shop__orders
+    description: Typed change events for orders. One row per delivered event.
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: event_id
+        data_tests: [not_null]
+      - name: operation
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['load', 'insert', 'update', 'delete']}
+  - name: stg_shop__order_items
+    description: Typed change events for order_items. One row per delivered event.
+    columns:
+      - name: order_item_id
+        data_tests: [not_null]
+      - name: event_id
+        data_tests: [not_null]
+      - name: operation
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['load', 'insert', 'update', 'delete']}
+  - name: stg_shop__payments
+    description: Typed change events for payments. One row per delivered event.
+    columns:
+      - name: payment_id
+        data_tests: [not_null]
+      - name: event_id
+        data_tests: [not_null]
+      - name: operation
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['load', 'insert', 'update', 'delete']}
+  - name: stg_shop__deliveries
+    description: Typed change events for deliveries. One row per delivered event.
+    columns:
+      - name: delivery_id
+        data_tests: [not_null]
+      - name: event_id
+        data_tests: [not_null]
+      - name: operation
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['load', 'insert', 'update', 'delete']}
+  - name: stg_shop__refunds
+    description: Typed change events for refunds. One row per delivered event.
+    columns:
+      - name: refund_id
+        data_tests: [not_null]
+      - name: event_id
+        data_tests: [not_null]
+      - name: operation
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['load', 'insert', 'update', 'delete']}

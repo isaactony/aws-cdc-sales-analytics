@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down backfill live test test-unit test-integration lint format secrets
+.PHONY: help setup up down backfill live load sync dbt dbt-docs local reconcile score sql-check test test-unit test-integration lint format secrets
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -18,6 +18,34 @@ backfill: up ## Replace the shop with 18 months of history
 
 live: up ## Run 300 live transactions, about a minute (make live EVENTS=1000 RATE=10)
 	uv run python -m generator live --events $(or $(EVENTS),300) --rate $(or $(RATE),5)
+
+load: up ## Copy the whole shop into local bronze tables
+	uv run python -m cdc_simulator load
+
+sync: up ## Bring in every change since the last load or sync
+	uv run python -m cdc_simulator sync
+
+dbt: ## Build and test every model
+	uv run dbt build --project-dir dbt --profiles-dir dbt
+
+dbt-docs: ## Write the dbt documentation and lineage to dbt/target
+	uv run dbt docs generate --project-dir dbt --profiles-dir dbt
+
+local: ## The whole local pipeline, start to finish
+	$(MAKE) backfill load
+	$(MAKE) dbt
+	$(MAKE) live sync
+	$(MAKE) dbt
+	$(MAKE) reconcile score
+
+reconcile: ## Compare every row in Postgres with the warehouse
+	uv run python -m scripts.reconcile
+
+score: ## Mark the anomaly detector against the planted anomalies
+	uv run python -m scripts.score_anomalies
+
+sql-check: ## Compile the models for Athena and check the SQL, without an AWS account
+	uv run --group aws python -m scripts.check_athena_sql
 
 test: test-unit test-integration ## Run every test
 

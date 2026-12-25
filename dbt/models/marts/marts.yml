@@ -1,0 +1,137 @@
+version: 2
+models:
+  - name: dim_dates
+    description: Calendar in Nairobi time.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+  - name: dim_customers
+    description: SCD Type 2 customers, without personal details.
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [not_null]
+  - name: dim_products
+    description: SCD Type 2 products.
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_tests: [not_null]
+  - name: fct_orders
+    description: One row per order that still exists in the shop.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customers'), field: customer_key}
+      - name: order_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_dates'), field: date_day}
+  - name: fct_order_items
+    description: One row per product in an order.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_orders'), field: order_id}
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_products'), field: product_key}
+  - name: fct_payments
+    description: One row per attempt to pay.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_orders'), field: order_id}
+  - name: fct_deliveries
+    description: One row per delivery.
+    columns:
+      - name: delivery_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_orders'), field: order_id}
+  - name: fct_refunds
+    description: One row per refunded order item.
+    columns:
+      - name: refund_id
+        data_tests: [unique, not_null]
+      - name: order_item_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_order_items'), field: order_item_id}
+  - name: mart_daily_sales
+    description: Scenario 1. Revenue, orders and average order value by day.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+  - name: mart_category_sales
+    description: Scenario 1. Item revenue by day, hour and category.
+    columns:
+      - name: category
+        data_tests: [not_null]
+  - name: mart_checkout_funnel
+    description: Scenario 2. How far each day's orders got.
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+  - name: mart_payment_failures
+    description: Scenarios 2 and 9. Failures, lost revenue, and what a cut in failures would save.
+    columns:
+      - name: method
+        data_tests: [not_null]
+  - name: mart_cohort_retention
+    description: Scenario 3. Monthly cohorts and who came back.
+    columns:
+      - name: cohort_month
+        data_tests: [not_null]
+  - name: mart_customer_segments
+    description: Scenario 4. RFM scores and segments.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests: [not_null]
+  - name: mart_product_profit
+    description: Scenario 5. Profit after discounts and refunds.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+  - name: mart_stockout_risk
+    description: Scenario 6. Days of stock left and estimated lost sales.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: risk
+        data_tests: [not_null]
+  - name: mart_delivery_performance
+    description: Scenario 7. Late deliveries by region and month, and their refunds.
+    columns:
+      - name: region
+        data_tests: [not_null]
+  - name: mart_anomalies
+    description: Scenario 8. Days that look unlike the days before them.
+    columns:
+      - name: date_day
+        data_tests: [not_null]
+      - name: metric
+        data_tests: [not_null]

@@ -1,0 +1,21 @@
+unit_tests:
+  - name: newest_event_wins_even_when_it_arrives_first
+    description: An older update delivered late and twice must not replace a newer one, and a delete is kept as deleted.
+    model: int_refunds_current
+    overrides:
+      macros: {is_incremental: false}
+    given:
+      - input: ref('stg_shop__refunds')
+        format: dict
+        rows:
+          - {event_id: c, operation: update, commit_ts_us: 300, log_position: 9, transaction_record_id: 1, kinesis_sequence: "1", ingested_at_us: 1, is_deleted: false, refund_id: 1, amount: 30}
+          - {event_id: b, operation: update, commit_ts_us: 200, log_position: 8, transaction_record_id: 1, kinesis_sequence: "2", ingested_at_us: 2, is_deleted: false, refund_id: 1, amount: 20}
+          - {event_id: b, operation: update, commit_ts_us: 200, log_position: 8, transaction_record_id: 1, kinesis_sequence: "3", ingested_at_us: 3, is_deleted: false, refund_id: 1, amount: 20}
+          - {event_id: a, operation: load, commit_ts_us: 0, log_position: 0, transaction_record_id: 0, kinesis_sequence: "4", ingested_at_us: 4, is_deleted: false, refund_id: 1, amount: 10}
+          - {event_id: e, operation: update, commit_ts_us: 500, log_position: 11, transaction_record_id: 1, kinesis_sequence: "5", ingested_at_us: 5, is_deleted: false, refund_id: 2, amount: 40}
+          - {event_id: f, operation: delete, commit_ts_us: 500, log_position: 11, transaction_record_id: 2, kinesis_sequence: "6", ingested_at_us: 6, is_deleted: true, refund_id: 2, amount: 40}
+    expect:
+      format: dict
+      rows:
+        - {refund_id: 1, event_id: c, amount: 30, is_deleted: false}
+        - {refund_id: 2, event_id: f, amount: 40, is_deleted: true}

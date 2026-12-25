@@ -11,3 +11,33 @@
 | A cap on how much log a replication slot can hold | A forgotten slot would otherwise fill the disk. A slot that passes the cap is lost and needs a new full load |
 | Tests use their own `shop_test` database | Running tests never touches the shop you are working with |
 | Backfill refuses a database that isn't local unless told to | It drops the schema first |
+
+## Phase 2: the warehouse, on a laptop
+
+| AWS | Laptop stand-in |
+|---|---|
+| DMS | `cdc_simulator/capture.py`: a full load, then real changes read from a Postgres replication slot, written as DMS JSON |
+| Kinesis and Firehose | `cdc_simulator/warehouse.py`: numbers the records and appends them |
+| Lambda | `transform/bronze.py`, the same file on both sides |
+| Iceberg on S3, Athena | DuckDB, with the same dbt models |
+
+| Decision | Why |
+|---|---|
+| One bronze shape for all tables, with the row kept as JSON | A new source column lands without a schema change |
+| Order by commit time, log position, record number, then sequence | Commit times tie inside a transaction. [More here](decisions/0001-silver-layer.md) |
+| All differences between DuckDB and Athena sit in `dbt/macros/portable.sql` | The models stay the same on both |
+| Tests that check results, not only columns | Revenue, order totals and payments must agree across tables |
+| The anomaly detector sees only earlier days | It would work the same way live |
+| Names, emails and phone numbers stop at silver | Gold doesn't need them |
+
+`make sql-check` compiles the models for Athena and parses the SQL without an AWS account. It proves the syntax, not the results. Real Athena results come in phase 5.
+
+The DMS message format here follows the AWS docs. Phase 5 starts by comparing it with real DMS records.
+
+### How the anomaly detector scored (local)
+
+It finds all 7 planted sales, refund and payment anomalies, with no false alarms. Read that with care.
+
+- The first version counted payment failures, so every busy day looked like an outage, and it also flagged unusually *few* refunds. It raised 5 false alarms. Using the failure rate, and only high values, removed them. That fix came after seeing the results on this same data, so the score is not a fair test on new data.
+- Black Friday is excluded by the calendar. Without that it would be flagged both years.
+- It does not look for the price glitch or the Mombasa delivery week. Those are 2 of the 9 planted anomalies.

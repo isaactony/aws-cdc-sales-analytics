@@ -1,0 +1,27 @@
+name: shop
+version: "1.0"
+profile: shop
+model-paths: [models]
+macro-paths: [macros]
+test-paths: [tests]
+clean-targets: [target]
+flags:
+  send_anonymous_usage_stats: false
+vars:
+  # Look this far behind the newest row already processed, in case rows landed out of order
+  lookback_minutes: 15
+models:
+  shop:
+    +on_schema_change: append_new_columns
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: silver
+      +materialized: incremental
+      +incremental_strategy: merge
+      +table_type: "{{ 'iceberg' if target.type == 'athena' else none }}"
+    marts:
+      +schema: gold
+      +materialized: table
+      +table_type: "{{ 'iceberg' if target.type == 'athena' else none }}"

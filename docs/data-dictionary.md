@@ -41,3 +41,25 @@ Live mode deletes unpaid orders with their items and failed payments, and custom
 - The history holds each row's latest state, as a real database would. Old customer regions and past stock levels don't exist before CDC starts.
 - Live mode uses real time, so its orders ship within minutes. Don't use live orders to judge delivery times.
 - In live mode the seed fixes the choices, not the timestamps.
+
+## Warehouse layers
+
+| Layer | Tables | What a row is |
+|---|---|---|
+| Bronze | One per source table | One delivered event, duplicates included. Times are microseconds since 1970 |
+| Staging | `stg_shop__*` | The same events with typed columns |
+| Silver | `int_*_current` | The newest state of each key. Deleted rows stay with `is_deleted` set |
+| Silver | `int_customers_history`, `int_products_history` | One version, valid from `valid_from` up to `valid_to` |
+| Gold | `dim_*`, `fct_*` | A star schema. Facts join to the version that was valid at the time of the order |
+| Gold | `mart_*` | One table per analytics scenario |
+
+## Definitions
+
+- **Revenue** is `total_amount` of paid, shipped and delivered orders, delivery fee included and refunds not yet removed.
+- **Net revenue** is revenue less refunds.
+- **Item revenue** leaves out delivery fees, so it adds up to less than revenue.
+- **Profit** is item revenue less cost of goods and refunds. Refunded goods count as lost.
+- **Late** means delivered after the promised time.
+- **Days and hours** are Nairobi time. Timestamps are UTC.
+- **Lost revenue** from payments is the value of orders cancelled after their last try failed.
+- **The 20% what-if** assumes tries fail independently. An order with *n* failed tries is still lost only if all *n* would still fail, so its chance of being saved is 1 − 0.8ⁿ.
