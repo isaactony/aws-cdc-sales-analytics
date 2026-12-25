@@ -1,0 +1,31 @@
+name: aws-cdc-sales-analytics
+services:
+  postgres:
+    image: postgres:${POSTGRES_TAG:-17-alpine}
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: local_only # local container only, bound to localhost
+      POSTGRES_DB: shop
+      TZ: UTC
+    # Same logical decoding settings RDS will need for DMS
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_replication_slots=5
+      - -c
+      - max_wal_senders=5
+      - -c
+      - max_slot_wal_keep_size=1GB
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:
