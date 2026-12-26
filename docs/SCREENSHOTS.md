@@ -1,6 +1,9 @@
 # Screenshots
 
-Save each file in `docs/images/` under the exact name below. Take them at full window width, as PNG.
+Save each file in `docs/images/` under the exact name below, as PNG.
+
+- **Terminal images** are drawn by `scripts/capture_terminal.py` from the saved output of the real command. It may leave lines out, never change them. Long output is cut to its last lines, and Terraform plans to the lines that name a resource and the total. In 03 the three test suites ran side by side and are shown one after the other.
+- **AWS Console images** are browser captures. Account ID, account name and bucket name were replaced with X's or covered before saving.
 
 **Hide every time:** AWS account ID, email addresses, IP addresses, endpoints and your username.
 
@@ -21,17 +24,17 @@ Save each file in `docs/images/` under the exact name below. Take them at full w
 | 13 | `13-terraform-tests.png` | Terminal, after `make tf-check` | Both layers passing | Username and path in the prompt | The infrastructure is tested before it exists |
 | 14 | `14-base-plan.png` | Terminal, after `terraform -chdir=terraform/base show tfplan`, which shows the saved plan again | The last lines, with "14 to add" | Username, path, email and account ID | Reading the plan before anything is built |
 | 15 | `15-base-apply.png` | Terminal, after `terraform -chdir=terraform/base state list` | The 14 `aws_` resources | Username and path in the prompt | The base layer is up |
-| 16 | `16-budget-alert.png` | AWS Console, **Billing and Cost Management**, **Budgets**, `shop-project-limit` | The $10 limit and the four alerts | Account ID, email and any other budgets | The spending limit came first |
-| 17 | `17-pipeline-plan.png` | Terminal, after `terraform -chdir=terraform/pipeline show tfplan` | The last lines, with "54 to add" | Username, path, account ID and your IP address | Reading the plan for the part that costs money |
-| 18 | `18-rds.png` | AWS Console, **RDS**, **Databases**, `shop-postgres`, **Configuration** | Engine version, `db.t4g.micro` and the parameter group | Account ID, endpoint and ARN | The shop database, with its change log switched on |
-| 19 | `19-dms-task.png` | AWS Console, **DMS**, **Database migration tasks**, `shop-changes`, **Table statistics** | Eight tables, their load state, and the inserts, updates and deletes | Account ID and ARNs | The full load, then live changes |
-| 20 | `20-kinesis.png` | AWS Console, **Kinesis**, **Data streams**, `shop-changes`, **Monitoring** | Incoming data and records | Account ID and ARN | Changes moving through the stream |
+| 16 | `16-budget-alert.png` | AWS Console, **Billing and Cost Management**, **Budgets**, `shop-project-limit` | The $10 limit and the amount used | Account ID, email and any other budgets | The spending limit came first |
+| 17 | `17-pipeline-plan.png` | Terminal, `make pipeline-plan`, from the output saved before the first apply | The last lines, with "54 to add" | Username, path, account ID and your IP address | Reading the plan for the part that costs money |
+| 18 | `18-rds.png` | AWS Console, **RDS**, **Databases**, `shop-postgres`, **Configuration** | Engine version, `db.t4g.micro` and encrypted storage | Account ID, endpoint and ARN | The shop database |
+| 19 | `19-dms-task.png` | AWS Console, **DMS**, **Database migration tasks**, `shop-changes`, **Table statistics** | Eight tables, their load state, and the inserts and deletes | Account ID and ARNs | The full load, then live changes |
+| 20 | `20-kinesis.png` | AWS Console, **CloudWatch**, **Metrics**, `IncomingRecords` and `GetRecords.Records` for `shop-changes` | Records in and records read, over three hours | Account ID and ARN | The full load as a spike, then a trickle of live changes |
 | 21 | `21-lambda.png` | AWS Console, **Lambda**, **Functions**, `shop-transform`, **Monitor** | Invocations and errors | Account ID and ARN | Each batch is checked before it is stored |
-| 22 | `22-firehose.png` | AWS Console, **Amazon Data Firehose**, `shop-bronze`, **Monitoring** | Rows delivered to Iceberg | Account ID and ARNs | Delivery into the bronze tables |
+| 22 | `22-firehose.png` | AWS Console, **Amazon Data Firehose**, `shop-bronze`, **Monitoring** | Lambda processing and delivery to Iceberg, both at 100% | Account ID and ARNs | Delivery into the bronze tables |
 | 23 | `23-s3-iceberg.png` | AWS Console, **S3**, the `shop-lake` bucket, `warehouse/shop_bronze/orders/` | The `data/` and `metadata/` folders | Account ID and bucket name | An Iceberg table is files plus metadata |
-| 24 | `24-glue-tables.png` | AWS Console, **AWS Glue**, **Data Catalog**, **Tables** | The `shop_` tables across bronze, silver and gold | Account ID | One catalog for every layer |
+| 24 | `24-glue-tables.png` | AWS Console, **AWS Glue**, **Data Catalog**, **Tables** | The 19 tables in `shop_gold` | Account ID | The gold tables in the data catalog |
 | 25 | `25-athena-query.png` | AWS Console, **Athena**, **Query editor**, workgroup `shop-analytics` | A query on `shop_gold.mart_daily_sales` with its result and the data scanned | Account ID | Gold answers a business question |
-| 26 | `26-failure-alert.png` | Your inbox, the email about `shop-failed-records` | The alarm name and its reason | Your email address, account ID and any other mail | A broken record sends an alert |
+| 26 | `26-failure-alert.png` | AWS Console, **CloudWatch**, **Alarms**, `shop-failed-records` | Three failed records and the red block where the alarm fired | Account ID | Broken records set off the alarm |
 | 27 | `27-aws-overview.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | The shop at a glance, read from Athena |
 | 28 | `28-aws-sales.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | When and what people buy, read from Athena |
 | 29 | `29-aws-customers.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | Who comes back, read from Athena |

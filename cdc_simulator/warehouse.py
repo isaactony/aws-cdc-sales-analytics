@@ -15,9 +15,14 @@ DUCKDB_TYPES = {"string": "varchar", "bigint": "bigint"}
 
 
 def create(warehouse: duckdb.DuckDBPyConnection) -> None:
-    """Start with empty bronze tables, as every new full load must."""
+    """Start with empty bronze tables, as every new full load must.
+
+    dbt's silver tables are incremental, so they would keep history from the load before. Clear them too.
+    """
     columns = ", ".join(f"{name} {DUCKDB_TYPES[kind]}" for name, kind in COLUMNS.items())
     warehouse.execute("create schema if not exists bronze")
+    for schema in ("gold", "silver"):
+        warehouse.execute(f"drop schema if exists {schema} cascade")
     for table in TABLES:
         warehouse.execute(f"create or replace table bronze.{table} ({columns})")
     # On AWS, Firehose puts these under the error prefix in S3
