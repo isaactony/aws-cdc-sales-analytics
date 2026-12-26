@@ -64,7 +64,9 @@ I also sent three broken records. The Lambda set them aside in S3 with a reason 
 
 ![The alarm firing on broken records](images/26-failure-alert.png)
 
-The sixth test was the new column. The row arrived and the column didn't. I stopped the task and resumed it, and the column was still missing. I had designed bronze so that a new column could never break anything, and that worked. It also meant that nothing complained when the value was lost further upstream.
+The sixth test was the new column. The row arrived and the column didn't. I stopped the task and resumed it, and the column was still missing. I had designed bronze so that a new column could never break anything, and that worked. It also meant that nothing complained when the value was lost further upstream. Even my row comparison passed afterwards, because it only checked the columns it knew about.
+
+Part of this was my choice. DMS has an option to track table changes, but on Postgres it needs more rights than I wanted to give it, so I left it off. It may have saved the column. I haven't tested it.
 
 A full reload should bring the column back, but I haven't tested that, so I won't claim it.
 
@@ -76,7 +78,7 @@ The laptop version passed all its tests, and AWS still surprised me.
 - **Athena was rounding time.** Its usual function drops everything smaller than a millisecond. In a rehearsal that made 55,967 orders look different from the source. A second function keeps the full value.
 - **Loading twice broke the history.** A second full load left old product versions behind, and they overlapped with the new ones. I found this on the laptop after the AWS run. A new load now clears the old tables first.
 
-All three would have been easy to miss. The row counts looked right each time. Comparing actual values is what caught the rounding, and a test for overlapping versions caught the last one.
+All three would have been easy to miss. In the rehearsal, revenue matched to the cent. Comparing whole rows is what caught the rounding, and a test for overlapping versions caught the last one.
 
 ## What it cost
 

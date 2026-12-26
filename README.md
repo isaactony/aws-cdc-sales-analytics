@@ -30,7 +30,7 @@ Every number comes from a file in [results/aws](results/aws).
 | How long from commit to gold? | Half within 3 min 53 s, 95% within 5 min 8 s, with dbt running back to back |
 | What does it survive? | 5 of 6 failure tests passed |
 
-**The test that failed.** I added a column to a Postgres table while the pipeline ran. The row arrived, but DMS dropped the new column without an error, and stopping and resuming the task didn't bring it back. A full reload should, but I haven't tested that. Until then, a new column needs a planned step in the [runbook](docs/runbook.md).
+**The test that failed.** I added a column to a Postgres table while the pipeline ran. The row arrived, but DMS dropped the new column without an error, and stopping and resuming the task didn't bring it back. A full reload should, but I haven't tested that. I had left DMS's option for tracking table changes off, because it needs more database rights, so turning it on may also help. Until then, a new column needs a planned step in the [runbook](docs/runbook.md).
 
 The other five were duplicate records, records out of order, deletes, broken records and a pipeline restart.
 

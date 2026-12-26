@@ -3,7 +3,7 @@
 ## CV bullets
 
 - Built a change data capture pipeline on AWS (RDS, DMS, Kinesis, Lambda, Firehose, Iceberg, Athena, dbt) that delivered 95% of database commits to the data lake within 85 seconds, and matched the source row by row across 8 tables and 308,000 rows.
-- Tested the pipeline against six failure cases, including duplicates, late records and restarts. Five passed. Found that DMS silently drops newly added columns, and wrote the procedure for handling it.
+- Tested the pipeline against six failure cases, including duplicates, late records and restarts. Five passed. Found that DMS, with table change tracking off, silently drops newly added columns, and wrote the procedure for handling it.
 - Defined all 68 AWS resources in Terraform, with hourly-billed parts kept separate from storage, spending alerts, and an estimated running cost of $0.09 an hour.
 
 ## LinkedIn post
