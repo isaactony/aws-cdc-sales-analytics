@@ -1,6 +1,9 @@
 .DEFAULT_GOAL := help
 .PHONY: leftovers check-screenshots aws-tables aws-start aws-dbt aws-live aws-reconcile aws-trace aws-reliability aws-latency aws-dashboard lambda tf-check tf-security base-plan base-apply base-destroy pipeline-plan pipeline-apply pipeline-destroy help setup up down backfill live load sync dbt dbt-docs local reconcile score sql-check dashboard report screenshots test test-unit test-dashboard test-integration lint format secrets
 
+# Shop history ends today, so live orders follow on without a gap
+TODAY = $(shell TZ=Africa/Nairobi date +%F)
+
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
 
@@ -32,8 +35,7 @@ dbt-docs: ## Write the dbt documentation and lineage to dbt/target
 	uv run dbt docs generate --project-dir dbt --profiles-dir dbt
 
 local: ## The whole local pipeline, start to finish
-	@# End the history today, so live orders follow on without a gap
-	$(MAKE) backfill AS_OF=$(shell TZ=Africa/Nairobi date +%F)
+	$(MAKE) backfill AS_OF=$(TODAY)
 	$(MAKE) load
 	$(MAKE) dbt
 	$(MAKE) live sync
@@ -128,7 +130,7 @@ aws-tables: ## Create the bronze tables in Athena
 	$(CLOUD) tables
 
 aws-start: ## Fill RDS, create the DMS user, start DMS and wait for the full load
-	$(CLOUD) run -m generator backfill --replace-remote
+	$(CLOUD) run -m generator backfill --replace-remote --as-of $(or $(AS_OF),$(TODAY))
 	$(CLOUD) reader
 	$(CLOUD) start
 	$(CLOUD) load
