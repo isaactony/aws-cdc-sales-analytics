@@ -66,6 +66,14 @@ The reasons are in [decision 0002](decisions/0002-aws-layout.md). No account is 
 
 To build the base layer, copy `terraform/base/terraform.tfvars.example` to `terraform.tfvars`, put your email in it, and set up an AWS CLI profile called `cdc` that is **not** the root user. Then run `make base-plan`, read it, and run `make base-apply`. AWS emails you a link that you must click before alerts arrive.
 
+**AWS result, 26 December 2026.** The base layer applied cleanly with 14 resources added. Read back from AWS afterwards:
+
+- The bucket blocks all public access, encrypts files and refuses connections without TLS.
+- The four Glue databases exist.
+- A test query ran in the Athena workgroup, which enforces the 500 MB limit.
+- The alert email is confirmed.
+- A second plan found no changes.
+
 ### What it costs (estimates, us-east-1)
 
 | While the pipeline layer exists | Per hour |

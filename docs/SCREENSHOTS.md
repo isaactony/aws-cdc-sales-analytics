@@ -19,8 +19,8 @@ Save each file in `docs/images/` under the exact name below. Take them at full w
 | 11 | `11-dashboard-payments.png` | Captured by `make screenshots` | Failure rates, the what-if slider and late deliveries | Nothing | Where orders are lost after the click |
 | 12 | `12-dashboard-health.png` | Captured by `make screenshots` | Freshness, changes received, delay and the match with Postgres | Nothing | Can we trust these numbers? |
 | 13 | `13-terraform-tests.png` | Terminal, after `make tf-check` | Both layers passing | Username and path in the prompt | The infrastructure is tested before it exists |
-| 14 | `14-base-plan.png` | Terminal, after `make base-plan` | The last lines, with "14 to add" | Username, path, email and account ID | Reading the plan before anything is built |
-| 15 | `15-base-apply.png` | Terminal, after `make base-apply` | "Apply complete" | Username, path, bucket name and account ID | The base layer is up |
+| 14 | `14-base-plan.png` | Terminal, after `terraform -chdir=terraform/base show tfplan`, which shows the saved plan again | The last lines, with "14 to add" | Username, path, email and account ID | Reading the plan before anything is built |
+| 15 | `15-base-apply.png` | Terminal, after `terraform -chdir=terraform/base state list` | The 14 `aws_` resources | Username and path in the prompt | The base layer is up |
 | 16 | `16-budget-alert.png` | AWS Console, **Billing and Cost Management**, **Budgets**, `shop-project-limit` | The $10 limit and the four alerts | Account ID, email and any other budgets | The spending limit came first |
 
 Later phases add their own rows.
