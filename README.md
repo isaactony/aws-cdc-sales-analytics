@@ -1,5 +1,7 @@
 # Near real-time sales analytics on AWS with change data capture
 
+[![CI](https://github.com/isaactony/aws-cdc-sales-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/isaactony/aws-cdc-sales-analytics/actions/workflows/ci.yml)
+
 Every sale in a Postgres shop flows through AWS DMS, Kinesis and Firehose into Iceberg tables, then through dbt into a dashboard. It ran on AWS on 26 December 2026, was measured, and was then taken down. The same models and dashboard run on a laptop, with no AWS account. The shop and its customers are invented.
 
 ![The dashboard pages, reading from Athena](docs/images/demo.gif)
@@ -12,19 +14,7 @@ Change data capture reads the database's own change log instead. Every insert, u
 
 ## How it works
 
-```mermaid
-flowchart LR
-  G[Generator] --> P[(RDS Postgres)]
-  P -->|full load, then changes| D[DMS]
-  D --> K[Kinesis]
-  K --> F[Firehose]
-  F <--> L[Lambda checks each record]
-  F --> B[(Bronze, Iceberg on S3)]
-  F -->|broken records| E[(S3 errors, alarm, email)]
-  B --> S[(Silver, dbt on Athena)]
-  S --> M[(Gold star schema)]
-  M --> A[Streamlit dashboard]
-```
+![How a sale travels from Postgres to the dashboard](docs/images/architecture.svg)
 
 On a laptop, Docker Postgres and a small DMS stand-in feed DuckDB. The Lambda code, the dbt models and the dashboard are the same files.
 

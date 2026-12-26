@@ -20,11 +20,7 @@ I invented the shop and its data. The pipeline is real, and it ran on AWS on 26 
 
 Postgres already keeps a log of every change it makes. Change data capture reads that log, so the shop's own tables are left alone.
 
-```mermaid
-flowchart LR
-  P[(RDS Postgres)] --> D[DMS] --> K[Kinesis] --> F[Firehose and Lambda]
-  F --> B[(Bronze)] --> S[(Silver)] --> G[(Gold)] --> A[Dashboard]
-```
+![How a sale travels from Postgres to the dashboard](images/architecture.svg)
 
 DMS copies all the existing rows once, then follows the log. Kinesis carries the changes. A small Lambda checks each record and picks its table, and Firehose writes it to Iceberg tables on S3. From there dbt takes over on Athena.
 

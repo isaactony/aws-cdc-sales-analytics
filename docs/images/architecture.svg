@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 430" width="1180" height="430" font-family="Helvetica, Arial, sans-serif">
+<title>Sales changes flow from RDS Postgres through DMS, Kinesis and Firehose to bronze, silver and gold tables and a dashboard</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect width="1180" height="430" fill="#ffffff"/>
+<text x="30" y="32" font-size="14" font-weight="600" fill="#57606a">Capture the changes</text>
+<text x="30" y="302" font-size="14" font-weight="600" fill="#57606a">Turn them into answers</text>
+<rect x="30" y="50" width="190" height="72" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/><text x="125" y="81" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">RDS Postgres</text><text x="125" y="103" text-anchor="middle" font-size="13" fill="#57606a">the shop</text>
+<rect x="340" y="50" width="190" height="72" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.5"/><text x="435" y="81" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">DMS</text><text x="435" y="103" text-anchor="middle" font-size="13" fill="#57606a">full load, then changes</text>
+<rect x="650" y="50" width="190" height="72" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.5"/><text x="745" y="81" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Kinesis</text><text x="745" y="103" text-anchor="middle" font-size="13" fill="#57606a">one shard</text>
+<rect x="960" y="50" width="190" height="72" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.5"/><text x="1055" y="81" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Firehose</text><text x="1055" y="103" text-anchor="middle" font-size="13" fill="#57606a">writes every 60 seconds</text>
+<rect x="650" y="180" width="190" height="72" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.5"/><text x="745" y="211" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Lambda</text><text x="745" y="233" text-anchor="middle" font-size="13" fill="#57606a">checks each record</text>
+<rect x="340" y="180" width="190" height="72" rx="8" fill="#ffebe9" stroke="#ff8182" stroke-width="1.5"/><text x="435" y="211" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">S3 errors and alarm</text><text x="435" y="233" text-anchor="middle" font-size="13" fill="#57606a">broken records</text>
+<rect x="960" y="320" width="190" height="72" rx="8" fill="#dafbe1" stroke="#4ac26b" stroke-width="1.5"/><text x="1055" y="351" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Bronze</text><text x="1055" y="373" text-anchor="middle" font-size="13" fill="#57606a">Iceberg on S3, every change</text>
+<rect x="650" y="320" width="190" height="72" rx="8" fill="#dafbe1" stroke="#4ac26b" stroke-width="1.5"/><text x="745" y="351" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Silver</text><text x="745" y="373" text-anchor="middle" font-size="13" fill="#57606a">dbt on Athena, true now</text>
+<rect x="340" y="320" width="190" height="72" rx="8" fill="#dafbe1" stroke="#4ac26b" stroke-width="1.5"/><text x="435" y="351" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Gold</text><text x="435" y="373" text-anchor="middle" font-size="13" fill="#57606a">star schema</text>
+<rect x="30" y="320" width="190" height="72" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/><text x="125" y="351" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">Dashboard</text><text x="125" y="373" text-anchor="middle" font-size="13" fill="#57606a">Streamlit</text>
+<path d="M220 86H336" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M340 356H224" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M530 86H646" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M650 356H534" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M840 86H956" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M960 356H844" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M1000 126V216H844" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M1090 122V316" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M650 216H534" fill="none" stroke="#57606a" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>
