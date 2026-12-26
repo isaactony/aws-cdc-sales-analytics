@@ -88,3 +88,34 @@ To build the base layer, copy `terraform/base/terraform.tfvars.example` to `terr
 Data, queries and logs should add about $0.50 to a three-hour session. The real bill goes here in phase 8.
 
 Guards: budget emails at $3, $5 and $8, a 500 MB limit on every Athena query, and an email every three hours while the pipeline layer is up. The budget counts the whole AWS account, and its figures arrive hours late.
+
+## Phases 5 to 7: the run on AWS
+
+![Eight tables loaded by DMS](images/19-dms-task.png)
+
+| Step | Command |
+|---|---|
+| Plan and build the hourly layer | `make pipeline-plan`, read it, `make pipeline-apply` |
+| Create the bronze tables | `make aws-tables` |
+| Fill RDS, start DMS and wait for the full load | `make aws-start` |
+| Build and test the models | `make aws-dbt` |
+| Make live changes, then compare every row | `make aws-live`, `make aws-reconcile` |
+| Follow one update and one delete | `make aws-trace` |
+| Break it on purpose | `make aws-reliability` |
+| Time it | `make aws-latency` |
+
+**AWS results, 26 December 2026.** The raw files are in [results/aws](../results/aws).
+
+- The full load carried 308,294 rows in 290 seconds.
+- One price change went from 450 to 460 and shows as two versions in the product history. One deleted customer is marked as deleted in silver.
+- All 8 tables matched Postgres row by row, twice.
+- 5 of 6 failure tests passed. DMS dropped the values of a column added while it ran.
+- Latency was measured on 240 commits, one a second. The method is written in `latency.json`.
+
+![Records through Kinesis](images/20-kinesis.png)
+
+What the real run changed in the code is in [decision 0002](decisions/0002-aws-layout.md).
+
+## Phase 8: taking it down
+
+The steps are in the [runbook](runbook.md#take-it-down).
