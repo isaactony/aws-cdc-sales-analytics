@@ -10,7 +10,8 @@ PATTERNS = {
     "AWS access key": re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
     "AWS secret key": re.compile(r"(?i)secret_access_key\W{1,5}[A-Za-z0-9/+]{40}"),
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
-    "AWS account ID": re.compile(r"(?<![\d.])(?!123456789012|0{12})\d{12}(?![\d.])"),
+    # Not inside a hash, and not a phone number with its plus sign
+    "AWS account ID": re.compile(r"(?<![\da-f.+])(?!123456789012|0{12})\d{12}(?![\da-f.])"),
 }
 IP = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
 PRIVATE_FILES = re.compile(r"(\.tfstate|\.tfvars$|\.tfplan$|(^|/)\.env$|\.pem$)")

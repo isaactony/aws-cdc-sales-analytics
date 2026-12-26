@@ -19,3 +19,10 @@ def test_ignores(text):
 def test_private_files():
     assert PRIVATE_FILES.search("terraform/base/terraform.tfstate")
     assert not PRIVATE_FILES.search("terraform/base/terraform.tfvars.example")
+
+
+def test_hashes_and_phone_numbers_are_not_account_ids():
+    account = "4" * 12
+    assert problems("a", f"arn:aws:sns:us-east-1:{account}:topic")
+    assert not problems("a", f"ab{account}cd")
+    assert not problems("a", f"+{account}")

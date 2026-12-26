@@ -56,9 +56,13 @@ def render(cut=None) -> None:
         column_config={name: name.replace("_name", "").capitalize() for name in shown},
     )
 
-    st.subheader("Time from commit to bronze")
+    st.subheader("Time from commit to the transform")
     if SOURCE == "Local data":
         st.caption("On a laptop this only shows how long changes waited for `make sync`. It is not an AWS result.")
+    else:
+        st.caption(
+            "When the Lambda handled each change. Firehose then waits up to a minute before the row can be read."
+        )
     late = health.dropna(subset=["p50_seconds"]).sort_values("p95_seconds", ascending=False)
     if not ui.empty(late, "changes"):
         frame = late.assign(median=late["p50_seconds"].map(seconds), slowest=late["p95_seconds"].map(seconds))
