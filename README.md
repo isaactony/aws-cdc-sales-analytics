@@ -38,7 +38,7 @@ The other five were duplicate records, records out of order, deletes, broken rec
 |---|---|
 | ![DMS table statistics](docs/images/19-dms-task.png) | ![The alarm that fired](docs/images/26-failure-alert.png) |
 | Full load done, live changes arriving | Broken records set off the alarm |
-| ![Athena query](docs/images/25-athena-query.png) | ![Pipeline health page](docs/images/32-aws-health.png) |
+| ![Athena query](docs/images/25-athena-query.png) | ![Pipeline health page](docs/images/health-top.png) |
 | Daily sales from the gold layer | The health page, reading from Athena |
 
 [All the screenshots](docs/SCREENSHOTS.md). The charts drop to zero on 25 December because the invented history ended the day before and the live orders started the day after. `make local` no longer leaves that gap.

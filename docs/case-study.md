@@ -54,7 +54,7 @@ The timings come from 240 commits, one a second, with dbt running back to back.
 
 Most of the wait is by choice. Firehose holds records for up to 60 seconds so that it doesn't write thousands of tiny files, and each dbt run took about two minutes. So I call this near real-time. It is fine for a sales dashboard and too slow for blocking fraud.
 
-![Pipeline health, read from Athena](images/32-aws-health.png)
+![Pipeline health, read from Athena](images/health-top.png)
 
 ## Then I tried to break it
 
