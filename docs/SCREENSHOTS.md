@@ -24,7 +24,6 @@ Save each file in `docs/images/` under the exact name below, as PNG.
 | 13 | `13-terraform-tests.png` | Terminal, after `make tf-check` | Both layers passing | Username and path in the prompt | The infrastructure is tested before it exists |
 | 14 | `14-base-plan.png` | Terminal, after `terraform -chdir=terraform/base show tfplan`, which shows the saved plan again | The last lines, with "14 to add" | Username, path, email and account ID | Reading the plan before anything is built |
 | 15 | `15-base-apply.png` | Terminal, after `terraform -chdir=terraform/base state list` | The 14 `aws_` resources | Username and path in the prompt | The base layer is up |
-| 16 | `16-budget-alert.png` | AWS Console, **Billing and Cost Management**, **Budgets**, `shop-project-limit` | The $10 limit and the amount used | Account ID, email and any other budgets | The spending limit came first |
 | 17 | `17-pipeline-plan.png` | Terminal, `make pipeline-plan`, from the output saved before the first apply | The last lines, with "54 to add" | Username, path, account ID and your IP address | Reading the plan for the part that costs money |
 | 18 | `18-rds.png` | AWS Console, **RDS**, **Databases**, `shop-postgres`, **Configuration** | Engine version, `db.t4g.micro` and encrypted storage | Account ID, endpoint and ARN | The shop database |
 | 19 | `19-dms-task.png` | AWS Console, **DMS**, **Database migration tasks**, `shop-changes`, **Table statistics** | Eight tables, their load state, and the inserts and deletes | Account ID and ARNs | The full load, then live changes |
