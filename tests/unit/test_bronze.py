@@ -80,6 +80,8 @@ def test_broken_records_are_refused(broken):
 def test_log_positions_sort_as_numbers():
     assert log_position("9/FFFFFFFF") < log_position("A/0") < log_position("10/0")
     assert log_position(None) is None
+    # The real shape, seen on AWS on 26 December 2026
+    assert log_position("00000000/1C063308.3.00000000/1C063E48") == 0x1C063E48
 
 
 def test_both_timestamp_styles():

@@ -136,7 +136,7 @@ def reliability() -> bool:
     began = datetime.now(UTC)
     with aws.database() as conn:
         print("1. A busy shop, so there are real records to replay", flush=True)
-        live.run(conn, seed=11, rate=10, events=200, quiet=True)
+        live.run(conn, seed=11, rate=10, events=80, quiet=True)
         aws.drain(conn)
         real = [r for r in read_stream(began) if _is_change(r)]
 
@@ -180,7 +180,7 @@ def reliability() -> bool:
 
         print("6. DMS stopped while the shop keeps selling", flush=True)
         pipeline.stop()
-        while_down = live.run(conn, seed=12, rate=20, events=200, quiet=True)
+        while_down = live.run(conn, seed=12, rate=20, events=60, quiet=True)
         down_until = now_us(conn)
         behind = max(aws.newest_commits().values())
         pipeline.start("resume-processing")
@@ -212,7 +212,8 @@ def reliability() -> bool:
         "passed": int(stale_in_bronze) == 1 and stock != "999999",
     }
     kept = aws.query(
-        f"select count(*) as events, count_if(json_extract_scalar(before_payload, '$.total_amount') is not null)"
+        f"select count(*) as events,"
+        f" count_if(json_extract_scalar(coalesce(before_payload, payload), '$.total_amount') is not null)"
         f" as with_amount from {aws.BRONZE}.orders where operation = 'delete'"
     )[0]
     gone = aws.query(f"select count(*) as n from {aws.SILVER}.int_orders_current where is_deleted")[0]["n"]

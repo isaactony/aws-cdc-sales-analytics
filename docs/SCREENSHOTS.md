@@ -32,5 +32,11 @@ Save each file in `docs/images/` under the exact name below. Take them at full w
 | 24 | `24-glue-tables.png` | AWS Console, **AWS Glue**, **Data Catalog**, **Tables** | The `shop_` tables across bronze, silver and gold | Account ID | One catalog for every layer |
 | 25 | `25-athena-query.png` | AWS Console, **Athena**, **Query editor**, workgroup `shop-analytics` | A query on `shop_gold.mart_daily_sales` with its result and the data scanned | Account ID | Gold answers a business question |
 | 26 | `26-failure-alert.png` | Your inbox, the email about `shop-failed-records` | The alarm name and its reason | Your email address, account ID and any other mail | A broken record sends an alert |
+| 27 | `27-aws-overview.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | The shop at a glance, read from Athena |
+| 28 | `28-aws-sales.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | When and what people buy, read from Athena |
+| 29 | `29-aws-customers.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | Who comes back, read from Athena |
+| 30 | `30-aws-products.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | What earns money, read from Athena |
+| 31 | `31-aws-payments.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | Where orders are lost, read from Athena |
+| 32 | `32-aws-health.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | Every row matched RDS, with real delivery times |
 
 Later phases add their own rows.

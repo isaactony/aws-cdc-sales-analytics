@@ -1,0 +1,63 @@
+{
+  "source": "AWS",
+  "recorded_at": "2026-12-26T07:35:33+00:00",
+  "result": {
+    "update": {
+      "row": "products 1",
+      "price_before": "450.00",
+      "price_after": "460.00",
+      "bronze": [
+        {
+          "operation": "update",
+          "commit_ts_us": "1798270317806939",
+          "kinesis_arrival_us": "1798270317817000",
+          "ingested_at_us": "1798270328094146",
+          "payload": "{\"category\":\"Groceries\",\"created_at\":\"2025-05-25T21:00:00Z\",\"is_active\":\"true\",\"product_id\":1,\"product_name\":\"Compact Tea 001\",\"sku\":\"GRO-0001\",\"unit_cost\":374,\"unit_price\":460,\"updated_at\":\"2026-12-26T07:31:57.805438Z\"}",
+          "before_payload": "{\"category\":\"Groceries\",\"created_at\":\"2025-05-25T21:00:00Z\",\"is_active\":\"true\",\"product_id\":1,\"product_name\":\"Compact Tea 001\",\"sku\":\"GRO-0001\",\"unit_cost\":374,\"unit_price\":450,\"updated_at\":\"2025-05-25T21:00:00Z\"}"
+        }
+      ],
+      "silver": [
+        {
+          "unit_price": "460.00",
+          "is_deleted": "false"
+        }
+      ],
+      "gold_history": [
+        {
+          "version_number": "1",
+          "unit_price": "450.00",
+          "valid_from": "2025-05-25 21:00:00.000000",
+          "valid_to": "2026-12-26 07:31:57.806939",
+          "is_current": "false"
+        },
+        {
+          "version_number": "2",
+          "unit_price": "460.00",
+          "valid_from": "2026-12-26 07:31:57.806939",
+          "valid_to": null,
+          "is_current": "true"
+        }
+      ]
+    },
+    "delete": {
+      "row": "customers 5",
+      "bronze": [
+        {
+          "operation": "delete",
+          "commit_ts_us": "1798270318396009",
+          "kinesis_arrival_us": "1798270318400000",
+          "ingested_at_us": "1798270328094304",
+          "payload": "{\"created_at\":\"2025-06-24T11:12:11Z\",\"customer_id\":5,\"email\":\"akinyi.moraa.5@example.com\",\"full_name\":\"Akinyi Moraa\",\"marketing_channel\":\"radio\",\"phone\":\"+254700000005\",\"region\":\"Kakamega\",\"updated_at\":\"2025-06-24T11:12:11Z\"}",
+          "before_payload": null
+        }
+      ],
+      "silver": [
+        {
+          "operation": "delete",
+          "is_deleted": "true"
+        }
+      ]
+    },
+    "passed": true
+  }
+}

@@ -115,8 +115,8 @@ def changes(conn: psycopg.Connection) -> list[dict]:
                 old = _row(old_text)
             row = _row(new)
             if operation == "DELETE":
-                # DMS sends the key as the data and the full row as the before-image
-                old, row = row, {key_of(table): row[key_of(table)]}
+                # DMS sends the whole old row as the data, with no before-image
+                old = {}
             open_transaction.append((table, operation.lower(), row, old, position))
         elif match := COMMIT.match(text):
             for n, (table, operation, row, old, at) in enumerate(open_transaction, 1):
@@ -124,7 +124,7 @@ def changes(conn: psycopg.Connection) -> list[dict]:
                     "transaction-id": int(match[1]),
                     "transaction-record-id": n,
                     "commit-timestamp": _iso(match[2]),
-                    "stream-position": at,
+                    "stream-position": f"{open_transaction[0][4]}.{n + 1}.{at}",
                 }
                 messages.append(_message(table, operation, row, old, **transaction))
             open_transaction = []

@@ -1,0 +1,42 @@
+{
+  "source": "AWS",
+  "recorded_at": "2026-12-26T07:52:51+00:00",
+  "result": {
+    "duplicates": {
+      "sent_again": 100,
+      "extra_copies_in_bronze": 100,
+      "passed": true
+    },
+    "out_of_order": {
+      "stale_rows_in_bronze": 1,
+      "stock_in_silver": 74,
+      "passed": true
+    },
+    "deletes": {
+      "delete_records_seen": 5,
+      "delete_events_in_bronze": 16,
+      "still_carrying_the_amount": 16,
+      "marked_deleted_in_silver": 15,
+      "passed": true
+    },
+    "new_column": {
+      "value_in_bronze": null,
+      "row_arrived": true,
+      "passed": false
+    },
+    "malformed": {
+      "kept_in_s3": {
+        "not valid JSON": 1,
+        "metadata is missing": 1,
+        "unknown table": 1
+      },
+      "passed": true
+    },
+    "restart": {
+      "changes_written_while_down": 185,
+      "bronze_was_behind": true,
+      "caught_up": true,
+      "passed": true
+    }
+  }
+}

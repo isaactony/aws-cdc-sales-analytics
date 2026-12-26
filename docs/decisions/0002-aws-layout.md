@@ -1,6 +1,6 @@
 # 0002: How the AWS side is laid out
 
-**Status:** the base layer runs on AWS. The pipeline layer is written, tested and planned, but not yet built.
+**Status:** the base layer runs on AWS. The pipeline layer ran on 26 December 2026.
 
 ## Two layers
 
@@ -35,12 +35,15 @@ On 26 December 2026, simulated change records went through the real Athena, with
 - **Athena views can't hold microseconds.** The staging views failed to build. On Athena, staging is now part of each silver query.
 - **`from_iso8601_timestamp` cuts microseconds to milliseconds.** Revenue still matched, but the row comparison found 55,967 orders with a slightly different time. `from_iso8601_timestamp_nanos` keeps them.
 
-## To prove in phase 5
+## What the first real run showed (AWS, 26 December 2026)
 
-The docs leave these open, so they get checked on the first real run:
+| Question | Answer |
+|---|---|
+| Do real DMS records match the simulator? | Almost. The log position has a longer form, and a delete carries the whole old row as its data. The Lambda and the simulator were corrected |
+| Do the Kinesis sequence and arrival time reach the Lambda? | Yes |
+| Does the DMS alarm watch the right task? | Yes, its names match the metric |
+| Are Firehose's narrow permissions enough? | Yes. All 308,294 rows were delivered |
+| Does the alarm see a slot nobody reads? | The metric exists. The alarm itself was not triggered |
+| Does a new source column arrive? | **No.** DMS delivered the row and left the column out, with no error, even after a stop and resume. Treat a new column as planned work. A new full load should pick it up, but that was not tested |
 
-- The shape of real DMS records, against the local simulator.
-- The names Firehose gives the Kinesis sequence and arrival time in the Lambda event.
-- The task name CloudWatch uses for the DMS alarm.
-- Whether Firehose's permissions are enough. They are scoped to the bronze database, and the AWS examples are wider.
-- Whether the slot alarm sees a slot that nobody is reading.
+Rows sent before the Lambda fix have no log position. Their commit time and record number still order them, and every row matched.

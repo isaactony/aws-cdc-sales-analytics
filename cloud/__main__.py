@@ -29,9 +29,12 @@ def main() -> None:
     commands.add_parser("trace", help="follow one update and one delete through every hop")
     commands.add_parser("latency", help="time marked commits to bronze and to gold")
     commands.add_parser("reliability", help="break it six ways and check the result")
-    commands.add_parser("dbt", help="run dbt on Athena").add_argument("rest", nargs=argparse.REMAINDER)
-    commands.add_parser("run", help="run a command against RDS").add_argument("rest", nargs=argparse.REMAINDER)
-    args = parser.parse_args()
+    commands.add_parser("dbt", help="run dbt on Athena")
+    commands.add_parser("run", help="run a command against RDS")
+    args, rest = parser.parse_known_args(sys.argv[1:2])
+    rest += sys.argv[2:]
+    if args.command not in ("dbt", "run"):  # those two pass everything on, flags included
+        args = parser.parse_args()
 
     if args.command == "tables":
         pipeline.create_tables(args.replace)
@@ -42,10 +45,10 @@ def main() -> None:
     elif args.command == "load":
         pipeline.wait_for_load()
     elif args.command == "dbt":
-        sys.exit(dbt(*args.rest))
+        sys.exit(dbt(*rest))
     elif args.command == "run":
         env = os.environ | aws.dbt_env() | {"DATABASE_URL": aws.database_url()}
-        sys.exit(subprocess.run([sys.executable, *args.rest], env=env).returncode)
+        sys.exit(subprocess.run([sys.executable, *rest], env=env).returncode)
     elif args.command == "reconcile":
         from cloud import reconcile
 

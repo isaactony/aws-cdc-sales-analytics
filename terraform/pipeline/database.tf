@@ -48,8 +48,9 @@ resource "aws_db_parameter_group" "cdc" {
   }
 
   parameter {
-    name  = "rds.force_ssl"
-    value = "1"
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "pending-reboot" # already the default in Postgres 17, and AWS reports it this way
   }
 
   lifecycle {

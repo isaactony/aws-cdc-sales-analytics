@@ -1,0 +1,54 @@
+{
+  "source": "AWS",
+  "recorded_at": "2026-12-26T07:12:46+00:00",
+  "result": [
+    {
+      "table": "customers",
+      "postgres": 14000,
+      "dms": 14000,
+      "bronze": 14000
+    },
+    {
+      "table": "products",
+      "postgres": 240,
+      "dms": 240,
+      "bronze": 240
+    },
+    {
+      "table": "inventory",
+      "postgres": 240,
+      "dms": 240,
+      "bronze": 240
+    },
+    {
+      "table": "orders",
+      "postgres": 59399,
+      "dms": 59399,
+      "bronze": 59399
+    },
+    {
+      "table": "order_items",
+      "postgres": 114068,
+      "dms": 114068,
+      "bronze": 114068
+    },
+    {
+      "table": "payments",
+      "postgres": 60638,
+      "dms": 60638,
+      "bronze": 60638
+    },
+    {
+      "table": "deliveries",
+      "postgres": 56020,
+      "dms": 56020,
+      "bronze": 56020
+    },
+    {
+      "table": "refunds",
+      "postgres": 3689,
+      "dms": 3689,
+      "bronze": 3689
+    }
+  ]
+}

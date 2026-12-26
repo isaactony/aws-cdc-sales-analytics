@@ -51,9 +51,10 @@ def microseconds(value: str | None) -> int | None:
 
 
 def log_position(value) -> int | None:
-    """Postgres log positions look like 16/B374D848. As a number they sort correctly."""
+    """DMS sends 00000000/1C063308.3.00000000/1C063E48. The last part is the record's own place in the log.
+    As a number it sorts correctly."""
     try:
-        high, low = str(value).split("/")
+        high, low = str(value).rsplit(".", 1)[-1].split("/")
         return (int(high, 16) << 32) + int(low, 16)
     except ValueError:
         return None

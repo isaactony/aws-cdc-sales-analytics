@@ -1,0 +1,75 @@
+{
+  "source": "AWS",
+  "recorded_at": "2026-12-26T08:09:35+00:00",
+  "result": {
+    "matches": true,
+    "tables": [
+      {
+        "table": "customers",
+        "source": 14015,
+        "target": 14015,
+        "missing": 0,
+        "extra": 0,
+        "different": 0
+      },
+      {
+        "table": "products",
+        "source": 240,
+        "target": 240,
+        "missing": 0,
+        "extra": 0,
+        "different": 0
+      },
+      {
+        "table": "inventory",
+        "source": 240,
+        "target": 240,
+        "missing": 0,
+        "extra": 0,
+        "different": 0
+      },
+      {
+        "table": "orders",
+        "source": 59521,
+        "target": 59521,
+        "missing": 0,
+        "extra": 0,
+        "different": 0
+      },
+      {
+        "table": "order_items",
+        "source": 114306,
+        "target": 114306,
+        "missing": 0,
+        "extra": 0,
+        "different": 0
+      },
+      {
+        "table": "payments",
+        "source": 60746,
+        "target": 60746,
+        "missing": 0,
+        "extra": 0,
+        "different": 0
+      },
+      {
+        "table": "deliveries",
+        "source": 56118,
+        "target": 56118,
+        "missing": 0,
+        "extra": 0,
+        "different": 0
+      },
+      {
+        "table": "refunds",
+        "source": 3700,
+        "target": 3700,
+        "missing": 0,
+        "extra": 0,
+        "different": 0
+      }
+    ],
+    "revenue_source": "448701982.00",
+    "revenue_gold": "448701982.00"
+  }
+}
