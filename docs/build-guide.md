@@ -38,6 +38,7 @@ The DMS message format here follows the AWS docs. Phase 5 starts by comparing it
 
 It finds all 7 planted sales, refund and payment anomalies, with no false alarms. Read that with care.
 
+- The score is for the fixed history alone. When live orders began two days after the history ended, the empty day between was flagged too. That is a fair catch, but it counts as a false alarm here. A different end date gives different days, so the score can change.
 - The first version counted payment failures, so every busy day looked like an outage, and it also flagged unusually *few* refunds. It raised 5 false alarms. Using the failure rate, and only high values, removed them. That fix came after seeing the results on this same data, so the score is not a fair test on new data.
 - Black Friday is excluded by the calendar. Without that it would be flagged both years.
 - It does not look for the price glitch or the Mombasa delivery week. Those are 2 of the 9 planted anomalies.

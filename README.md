@@ -51,7 +51,7 @@ The other five were duplicate records, records out of order, deletes, broken rec
 | ![Athena query](docs/images/25-athena-query.png) | ![Pipeline health page](docs/images/32-aws-health.png) |
 | Daily sales from the gold layer | The health page, reading from Athena |
 
-[All the screenshots](docs/SCREENSHOTS.md)
+[All the screenshots](docs/SCREENSHOTS.md). The charts drop to zero on 25 December because the invented history ended the day before and the live orders started the day after. `make local` no longer leaves that gap.
 
 ## Run it on your laptop
 
@@ -63,7 +63,7 @@ make local
 make dashboard
 ```
 
-`make local` builds 18 months of shop history, loads it, builds the models, makes a minute of live changes, brings those in, and checks every row against Postgres. `make dashboard` then opens http://localhost:8501. `make test` runs every test and `make help` lists the rest.
+`make local` builds 18 months of shop history up to today, loads it, builds the models, makes a minute of live changes, brings those in, and checks every row against Postgres. `make dashboard` then opens http://localhost:8501. `make test` runs every test and `make help` lists the rest.
 
 To run it on AWS, follow the [build guide](docs/build-guide.md#phases-5-to-7-the-run-on-aws).
 
@@ -88,6 +88,7 @@ The parts billed by the hour come to about $0.09 an hour, so a three-hour sessio
 
 ## Docs
 
+- [Case study](docs/case-study.md): the whole story, including the test that failed
 - [Build guide](docs/build-guide.md) and [runbook](docs/runbook.md)
 - [Analytics report](docs/analytics-report.md): nine questions, their answers and the SQL, on local data
 - [Data dictionary](docs/data-dictionary.md)

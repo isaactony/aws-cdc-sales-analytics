@@ -13,8 +13,8 @@ up: ## Start local Postgres
 down: ## Stop local Postgres and keep its data
 	docker compose down
 
-backfill: up ## Replace the shop with 18 months of history
-	uv run python -m generator backfill
+backfill: up ## Replace the shop with 18 months of history (make backfill AS_OF=2027-01-31)
+	uv run python -m generator backfill $(if $(AS_OF),--as-of $(AS_OF))
 
 live: up ## Run 300 live transactions, about a minute (make live EVENTS=1000 RATE=10)
 	uv run python -m generator live --events $(or $(EVENTS),300) --rate $(or $(RATE),5)
@@ -32,7 +32,9 @@ dbt-docs: ## Write the dbt documentation and lineage to dbt/target
 	uv run dbt docs generate --project-dir dbt --profiles-dir dbt
 
 local: ## The whole local pipeline, start to finish
-	$(MAKE) backfill load
+	@# End the history today, so live orders follow on without a gap
+	$(MAKE) backfill AS_OF=$(shell TZ=Africa/Nairobi date +%F)
+	$(MAKE) load
 	$(MAKE) dbt
 	$(MAKE) live sync
 	$(MAKE) dbt
