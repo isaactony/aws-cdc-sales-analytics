@@ -1,6 +1,6 @@
 # 0002: How the AWS side is laid out
 
-**Status:** written and tested without an account. Not yet proved on AWS.
+**Status:** the base layer runs on AWS. The pipeline layer is written, tested and planned, but not yet built.
 
 ## Two layers
 
@@ -27,6 +27,13 @@ The expensive layer can go down each evening while the tables stay, so dbt and t
 | Terraform state stays on the laptop | One person, a few hours | A team would keep it in S3 with locking |
 
 Checks from the security scanner that we don't follow are listed in [.checkov.yml](../../.checkov.yml), each with its reason.
+
+## Found in a rehearsal on Athena
+
+On 26 December 2026, simulated change records went through the real Athena, with a laptop Postgres in place of RDS and DMS. This is not a pipeline result, but it found two faults before the hourly billing started:
+
+- **Athena views can't hold microseconds.** The staging views failed to build. On Athena, staging is now part of each silver query.
+- **`from_iso8601_timestamp` cuts microseconds to milliseconds.** Revenue still matched, but the row comparison found 55,967 orders with a slightly different time. `from_iso8601_timestamp_nanos` keeps them.
 
 ## To prove in phase 5
 

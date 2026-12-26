@@ -1,6 +1,7 @@
 """Take the dashboard and lineage screenshots with your installed Chrome. Starts and stops its own servers."""
 
 import http.server
+import os
 import subprocess
 import sys
 import threading
@@ -11,8 +12,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-IMAGES = Path("docs/images")
+IMAGES = Path(os.environ.get("IMAGES", "docs/images"))
 PORT, DOCS_PORT = 8599, 8598
+WAIT = 180_000  # the first page on Athena runs every query
 SHOTS = {
     "07-dashboard-overview.png": "",
     "08-dashboard-sales.png": "sales",
@@ -43,13 +45,14 @@ def dashboard(browser) -> None:
     for name, address in SHOTS.items():
         page.set_viewport_size({"width": 1440, "height": 1000})
         page.goto(f"http://localhost:{PORT}/{address}")
-        page.wait_for_selector("[data-testid=stMetric]", timeout=30_000)
-        page.wait_for_selector("[data-testid=stStatusWidget]", state="detached", timeout=30_000)
+        page.wait_for_selector("[data-testid=stMetric]", timeout=WAIT)
+        page.wait_for_selector("[data-testid=stStatusWidget]", state="detached", timeout=WAIT)
         # Streamlit scrolls inside the page, so make the window as tall as the content, once it stops growing
         height, before = 0, -1
         while height != before:
             before = height
             page.wait_for_timeout(1500)
+            page.wait_for_function("!document.querySelector('[data-testid=stSpinner]')", timeout=WAIT)
             height = page.evaluate("document.querySelector('[data-testid=stMainBlockContainer]').scrollHeight")
             page.set_viewport_size({"width": 1440, "height": int(height) + 20})
         if page.locator("[data-testid=stException]").count():
@@ -62,7 +65,7 @@ def dashboard(browser) -> None:
 def lineage(browser) -> None:
     page = browser.new_page(viewport={"width": 1800, "height": 1100}, device_scale_factor=1.5)
     page.goto(f"http://localhost:{DOCS_PORT}/index.html#!/overview?g_v=1")
-    page.wait_for_selector("canvas", timeout=30_000)
+    page.wait_for_selector("canvas", timeout=WAIT)
     page.wait_for_timeout(3000)
     page.screenshot(path=IMAGES / "06-dbt-lineage.png")
     print("  06-dbt-lineage.png")

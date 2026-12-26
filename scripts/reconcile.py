@@ -56,13 +56,8 @@ def save(warehouse, report: list[dict]) -> None:
     )
 
 
-def main() -> None:
-    path = os.environ.get("DUCKDB_PATH", "data/warehouse.duckdb")
-    with db.connect() as source, duckdb.connect(path) as warehouse:
-        report = compare(source, warehouse)
-        want, have = revenue(source, warehouse)
-        save(warehouse, report)
-    print("LOCAL reconciliation, Postgres against the warehouse")
+def show(title: str, report: list[dict], want, have) -> bool:
+    print(title)
     print(f"{'table':<13}{'Postgres':>10}{'silver':>10}{'missing':>9}{'extra':>7}{'different':>11}")
     for r in report:
         print(
@@ -72,7 +67,16 @@ def main() -> None:
     print(f"\nrevenue in Postgres  KES {want:>16,.2f}\nrevenue in gold      KES {have:>16,.2f}")
     good = want == have and not any(r["missing"] or r["extra"] or r["different"] for r in report)
     print("\nEverything matches" if good else "\nThey do NOT match")
-    sys.exit(not good)
+    return good
+
+
+def main() -> None:
+    path = os.environ.get("DUCKDB_PATH", "data/warehouse.duckdb")
+    with db.connect() as source, duckdb.connect(path) as warehouse:
+        report = compare(source, warehouse)
+        want, have = revenue(source, warehouse)
+        save(warehouse, report)
+    sys.exit(not show("LOCAL reconciliation, Postgres against the warehouse", report, want, have))
 
 
 if __name__ == "__main__":

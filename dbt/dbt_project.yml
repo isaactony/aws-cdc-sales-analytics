@@ -15,7 +15,8 @@ models:
     +on_schema_change: append_new_columns
     staging:
       +schema: staging
-      +materialized: view
+      # An Athena view can't hold microseconds, and silver needs them. There, staging becomes part of each query
+      +materialized: "{{ 'ephemeral' if target.type == 'athena' else 'view' }}"
     intermediate:
       +schema: silver
       +materialized: incremental

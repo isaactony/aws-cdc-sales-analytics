@@ -4,10 +4,11 @@
 {% macro duckdb__json_text(column, key) %}json_extract_string({{ column }}, '$.{{ key }}'){% endmacro %}
 {% macro athena__json_text(column, key) %}json_extract_scalar({{ column }}, '$.{{ key }}'){% endmacro %}
 
-{# DMS may send 2026-12-25T10:00:00.123456Z or 2026-12-25 10:00:00.123456+00. All times here are UTC. #}
+{# DMS may send 2026-12-25T10:00:00.123456Z or 2026-12-25 10:00:00.123456+00. All times here are UTC.
+   On Athena, only the _nanos function keeps the microseconds. The plain one cuts them to milliseconds. #}
 {% macro text_to_timestamp(text) %}{{ return(adapter.dispatch('text_to_timestamp', 'shop')(text)) }}{% endmacro %}
 {% macro duckdb__text_to_timestamp(text) %}cast(cast({{ text }} as timestamptz) at time zone 'UTC' as timestamp){% endmacro %}
-{% macro athena__text_to_timestamp(text) %}cast(from_iso8601_timestamp(replace({{ text }}, ' ', 'T')) at time zone 'UTC' as timestamp(6)){% endmacro %}
+{% macro athena__text_to_timestamp(text) %}cast(from_iso8601_timestamp_nanos(regexp_replace(replace({{ text }}, ' ', 'T'), '(Z|[+]00(:?00)?)?$', '') || 'Z') at time zone 'UTC' as timestamp(6)){% endmacro %}
 
 {% macro microseconds_to_timestamp(column) %}{{ return(adapter.dispatch('microseconds_to_timestamp', 'shop')(column)) }}{% endmacro %}
 {% macro duckdb__microseconds_to_timestamp(column) %}make_timestamp({{ column }}){% endmacro %}

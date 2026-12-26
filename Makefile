@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: lambda tf-check tf-security base-plan base-apply base-destroy pipeline-plan pipeline-apply pipeline-destroy help setup up down backfill live load sync dbt dbt-docs local reconcile score sql-check dashboard report screenshots test test-unit test-dashboard test-integration lint format secrets
+.PHONY: leftovers check-screenshots aws-tables aws-start aws-dbt aws-live aws-reconcile aws-trace aws-reliability aws-latency aws-dashboard lambda tf-check tf-security base-plan base-apply base-destroy pipeline-plan pipeline-apply pipeline-destroy help setup up down backfill live load sync dbt dbt-docs local reconcile score sql-check dashboard report screenshots test test-unit test-dashboard test-integration lint format secrets
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -52,6 +52,9 @@ report: ## Write docs/analytics-report.md and its charts from the warehouse
 
 screenshots: dbt-docs ## Capture every dashboard page and the lineage with your Chrome
 	uv run --group screenshots python -m scripts.capture_dashboard
+
+check-screenshots: ## List the screenshots still missing
+	uv run python -m scripts.check_screenshots
 
 sql-check: ## Compile the models for Athena and check the SQL, without an AWS account
 	uv run --group aws python -m scripts.check_athena_sql
@@ -116,3 +119,38 @@ pipeline-apply: ## Apply the saved pipeline plan
 
 pipeline-destroy: ## Plan the removal of the pipeline layer. Then run pipeline-apply
 	@TF_VAR_my_ip=$(MY_IP) $(TF_PIPELINE) plan -destroy -out=tfplan
+
+CLOUD := uv run --group aws python -m cloud
+
+aws-tables: ## Create the bronze tables in Athena
+	$(CLOUD) tables
+
+aws-start: ## Fill RDS, create the DMS user, start DMS and wait for the full load
+	$(CLOUD) run -m generator backfill --replace-remote
+	$(CLOUD) reader
+	$(CLOUD) start
+	$(CLOUD) load
+
+aws-live: ## Run 300 live transactions on RDS
+	$(CLOUD) run -m generator live --events $(or $(EVENTS),300) --rate $(or $(RATE),5)
+
+aws-dbt: ## Build and test every model on Athena
+	$(CLOUD) dbt build
+
+aws-reconcile: ## Compare every row in RDS with Athena. Stop writing first
+	$(CLOUD) reconcile
+
+aws-trace: ## Follow one update and one delete through every hop
+	$(CLOUD) trace
+
+aws-reliability: ## Break the pipeline six ways and check the result
+	$(CLOUD) reliability
+
+aws-latency: ## Time 240 marked commits to bronze and to gold
+	$(CLOUD) latency
+
+aws-dashboard: ## Open the dashboard on Athena data
+	$(CLOUD) run -m streamlit run dashboard/app.py
+
+leftovers: ## Ask AWS whether anything from this project is still there
+	@scripts/leftovers.sh

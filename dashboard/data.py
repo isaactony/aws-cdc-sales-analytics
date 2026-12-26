@@ -13,8 +13,10 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
-GOLD, BRONZE = "gold", "bronze"
-SOURCE = "Local data"  # shown on every page, so a laptop result is never mistaken for an AWS one
+ON_AWS = os.environ.get("WAREHOUSE") == "athena"  # "make aws-dashboard" sets it
+GOLD, BRONZE = ("shop_gold", "shop_bronze") if ON_AWS else ("gold", "bronze")
+# Shown on every page, so a laptop result is never mistaken for an AWS one
+SOURCE = "AWS data" if ON_AWS else "Local data"
 
 QUERIES = {
     "days": f"select date_day as day, is_promotion_day, is_complete_day from {GOLD}.dim_dates order by date_day",
@@ -107,7 +109,26 @@ class WarehouseNotReady(Exception):
     """There is nothing to show yet, or the warehouse is being rebuilt."""
 
 
+def run_on_athena(sql: str) -> pd.DataFrame:
+    from pyathena import connect
+    from pyathena.error import Error
+    from pyathena.pandas.cursor import PandasCursor
+
+    try:
+        with connect(
+            work_group=os.environ["ATHENA_WORKGROUP"],
+            region_name=os.environ["AWS_REGION"],
+            profile_name=os.environ["AWS_PROFILE"],
+            cursor_class=PandasCursor,
+        ) as conn:
+            return conn.cursor().execute(sql).as_pandas()
+    except Error as error:
+        raise WarehouseNotReady("Athena could not answer. Run `make aws-dbt` first.") from error
+
+
 def run(sql: str) -> pd.DataFrame:
+    if ON_AWS:
+        return run_on_athena(sql)
     path = Path(os.environ.get("DUCKDB_PATH", "data/warehouse.duckdb"))
     if not path.exists():
         raise WarehouseNotReady("There is no local warehouse yet. Run `make local` first.")

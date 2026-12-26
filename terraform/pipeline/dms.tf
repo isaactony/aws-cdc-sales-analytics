@@ -115,6 +115,12 @@ resource "aws_dms_replication_task" "shop" {
       FieldName         = "before-image"
       ColumnFilter      = "all" # a delete then carries the whole row, not only its key
     }
+    # The full load sends records on 8 threads. Changes stay on one, in commit order.
+    TargetMetadata = {
+      ParallelLoadThreads         = 8
+      ParallelLoadBufferSize      = 500
+      ParallelLoadQueuesPerThread = 8
+    }
     FullLoadSettings = {
       TargetTablePrepMode = "DO_NOTHING"
       MaxFullLoadSubTasks = 2 # one shard takes 1,000 records a second, so more would only be refused
