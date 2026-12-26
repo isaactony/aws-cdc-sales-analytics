@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/isaactony/aws-cdc-sales-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/isaactony/aws-cdc-sales-analytics/actions/workflows/ci.yml)
 
-Every sale in a Postgres shop flows through AWS DMS, Kinesis and Firehose into Iceberg tables, then through dbt into a dashboard. It ran on AWS on 26 December 2026, was measured, and was then taken down. The same models and dashboard run on a laptop, with no AWS account. The shop and its customers are invented.
+Every sale in a Postgres shop flows through AWS DMS, Kinesis and Firehose into Iceberg tables, then through dbt into a dashboard. It ran on AWS on 26 December 2026 and was measured there. Everything billed by the hour was then removed. The same models and dashboard run on a laptop, with no AWS account. The shop and its customers are invented.
 
 ![The dashboard pages, reading from Athena](docs/images/demo.gif)
 
