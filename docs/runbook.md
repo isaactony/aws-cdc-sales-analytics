@@ -38,4 +38,5 @@ Run everything from the project folder. The AWS commands use the CLI profile `cd
 1. `make check-screenshots`
 2. `make pipeline-destroy`, read the plan, then `make pipeline-apply`. This stops everything billed by the hour.
 3. `make base-destroy`, read the plan, then `make base-apply`. **This deletes the data in the bucket for good.**
-4. `make leftovers` must end with "Nothing is left".
+4. Delete the log group `dms-tasks-shop-dms`. DMS makes it by itself, so Terraform doesn't know about it.
+5. `make leftovers` must end with "Nothing is left".

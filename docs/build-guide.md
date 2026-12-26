@@ -119,3 +119,7 @@ What the real run changed in the code is in [decision 0002](decisions/0002-aws-l
 ## Phase 8: taking it down
 
 The steps are in the [runbook](runbook.md#take-it-down).
+
+**AWS result, 26 December 2026.** All 54 resources in the hourly layer were destroyed. Asked directly, AWS lists no database, DMS instance, stream, Firehose, Lambda, secret, alarm or network from the project.
+
+![54 resources destroyed](images/33-pipeline-removed.png)

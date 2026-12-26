@@ -41,5 +41,6 @@ Save each file in `docs/images/` under the exact name below, as PNG.
 | 30 | `30-aws-products.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | What earns money, read from Athena |
 | 31 | `31-aws-payments.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | Where orders are lost, read from Athena |
 | 32 | `32-aws-health.png` | Captured by a script from the dashboard on Athena | "AWS data" in the sidebar | Nothing | Every row matched RDS, with real delivery times |
+| 33 | `33-pipeline-removed.png` | Terminal, `make pipeline-apply` after `make pipeline-destroy` | "54 destroyed" | Username, path and account ID | Everything billed by the hour is gone |
 
 Later phases add their own rows.
